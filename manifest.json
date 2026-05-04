@@ -1,0 +1,8 @@
+{
+  "name": "Ammar Survey System",
+  "short_name": "م. عمار يوسف",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0ea5e9"
+}
