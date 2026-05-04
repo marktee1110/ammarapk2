@@ -1,5 +1,6 @@
-const CACHE_NAME = 'ammar-survey-no-icon-v1';
-const FILES_TO_CACHE = [
+const CACHE_NAME = 'ammar-survey-v2';
+// قائمة الملفات - تأكد من مطابقة الأسماء تماماً لما هو موجود في المجلد
+const assets = [
   './',
   './index.html',
   './p1_survey.html',
@@ -8,23 +9,35 @@ const FILES_TO_CACHE = [
   './p4_smart_search.html',
   './p4_session_manager.html',
   './manifest.json',
-  './xlsx.full.min.js' 
-  // تم حذف الأيقونة من هنا لضمان استمرارية الكود
+  './xlsx.full.min.js'
 ];
 
-self.addEventListener('install', (event) => {
+// مرحلة التثبيت: تخزين الملفات فوراً
+self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(FILES_TO_CACHE);
+    caches.open(CACHE_NAME).then(cache => {
+      console.log('Caching assets...');
+      return cache.addAll(assets);
     })
   );
-  self.skipWaiting();
 });
 
-self.addEventListener('fetch', (event) => {
+// مرحلة التفعيل: مسح الكاش القديم
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys => {
+      return Promise.all(
+        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+      );
+    })
+  );
+});
+
+// استراتيجية الاستجابة: البحث في الكاش أولاً (بدون نت)
+self.addEventListener('fetch', event => {
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
+    caches.match(event.request).then(cachedResponse => {
+      return cachedResponse || fetch(event.request);
     })
   );
 });
